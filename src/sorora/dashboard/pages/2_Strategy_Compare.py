@@ -8,81 +8,79 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from sorora.core.config import load_mc_config
-from sorora.analysis.mc_tools import compare_strategies, run_named_strategy
+from sorora.core.config import list_scenario_files, scenario_name_from_path
+from sorora.analysis.mc_tools import compare_strategies_across_scenarios
 
 st.title("Strategy Compare")
 
-cfg_path = ROOT / "configs" / "shared" / "mc_base.yaml"
-cfg = load_mc_config(cfg_path)
-
-col1, col2 = st.columns(2)
-with col1:
-    n_runs = st.number_input("Number of runs", min_value=10, max_value=1000, value=int(cfg.n_runs), step=10, key="cmp_runs")
-with col2:
-    n_steps = st.number_input("Number of steps", min_value=100, max_value=5000, value=int(cfg.n_steps), step=100, key="cmp_steps")
-
-cfg.n_runs = int(n_runs)
-cfg.n_steps = int(n_steps)
+scenarios_dir = ROOT / "configs" / "scenarios"
+scenario_files = list_scenario_files(scenarios_dir)
 
 strategy_names = [
     "IPR PullbackAccumulator",
     "IPR MaxLong",
 ]
 
-selected = st.multiselect(
-    "Strategies to compare",
+selected_strategies = st.multiselect(
+    "Strategies",
     options=strategy_names,
     default=strategy_names,
 )
 
-if not selected:
-    st.warning("Select at least one strategy.")
+selected_scenarios = st.multiselect(
+    "Scenarios",
+    options=[scenario_name_from_path(p) for p in scenario_files],
+    default=[scenario_name_from_path(p) for p in scenario_files],
+)
+
+if not selected_strategies or not selected_scenarios:
+    st.warning("Select at least one strategy and one scenario.")
     st.stop()
 
-with st.spinner("Running strategy comparison..."):
-    df = compare_strategies(cfg, selected)
+selected_paths = [p for p in scenario_files if scenario_name_from_path(p) in selected_scenarios]
 
-st.subheader("Summary Table")
+with st.spinner("Comparing strategies across scenarios..."):
+    df = compare_strategies_across_scenarios(selected_strategies, selected_paths)
+
+st.subheader("Comparison Table")
 st.dataframe(df, use_container_width=True)
 
-metric_cols = st.columns(min(4, len(selected)))
-for i, (_, row) in enumerate(df.iterrows()):
-    with metric_cols[i % len(metric_cols)]:
-        st.metric(
-            row["strategy"],
-            f"{row['mean_final_pnl']:,.0f}",
-            delta=f"P05 {row['p05_final_pnl']:,.0f}"
-        )
+metric_choice = st.selectbox(
+    "Metric to plot",
+    ["mean_final_pnl", "median_final_pnl", "p05_final_pnl", "std_final_pnl"]
+)
 
-st.subheader("Average Equity Curves")
 fig = go.Figure()
-
-for name in selected:
-    results, summary = run_named_strategy(cfg, name)
-    avg = results["avg_curve"]
-
-    fig.add_trace(go.Scatter(
-        x=avg["t"],
-        y=avg["total_pnl"],
-        mode="lines",
-        name=name,
-        line=dict(width=3)
+for strategy in selected_strategies:
+    sub = df[df["strategy"] == strategy]
+    fig.add_trace(go.Bar(
+        x=sub["scenario"],
+        y=sub[metric_choice],
+        name=strategy
     ))
 
 fig.update_layout(
-    title="Average Total PnL by Strategy",
-    xaxis_title="Step",
-    yaxis_title="PnL",
-    height=600
+    barmode="group",
+    title=f"{metric_choice} by strategy and scenario",
+    xaxis_title="Scenario",
+    yaxis_title=metric_choice,
+    height=550
 )
 
 st.plotly_chart(fig, use_container_width=True)
 
-st.subheader("Comparison Notes")
+csv = df.to_csv(index=False).encode("utf-8")
+st.download_button(
+    "Download comparison.csv",
+    data=csv,
+    file_name="strategy_comparison.csv",
+    mime="text/csv",
+)
+
 st.markdown("""
-- **Mean Final PnL** gives expected performance under the current scenario assumptions.
-- **P05 Final PnL** is a rough bad-case metric.
-- **Std Dev** tells you how stable or unstable the strategy is.
-- Use this page to compare strategy families, not to predict exact IMC leaderboard scores.
+### Reading this page
+- **mean_final_pnl** is expected value under the chosen scenario set.
+- **p05_final_pnl** is the lower-tail robustness metric.
+- **std_final_pnl** tells you how dispersed outcomes are.
+- A strategy with slightly lower mean but better p05 may still be preferable.
 """)

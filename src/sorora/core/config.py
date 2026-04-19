@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Union
+from typing import Union, List
 import yaml
 
 
@@ -32,3 +32,12 @@ def load_mc_config(path: Union[str, Path]) -> MCConfig:
     with open(path, "r", encoding="utf-8") as f:
         raw = yaml.safe_load(f)
     return MCConfig(**raw)
+
+
+def list_scenario_files(scenarios_dir: Union[str, Path]) -> List[Path]:
+    scenarios_dir = Path(scenarios_dir)
+    return sorted(scenarios_dir.glob("*.yaml"))
+
+
+def scenario_name_from_path(path: Union[str, Path]) -> str:
+    return Path(path).stem

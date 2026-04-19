@@ -1,0 +1,19 @@
+n_runs: 200
+n_steps: 1000
+seed: 42
+
+aco_limit: 80
+ipr_limit: 80
+
+aco_base_price: 10000.0
+aco_kappa: 0.08
+aco_noise_std: 5.2
+aco_spread: 16.75
+
+ipr_start_price: 12000.0
+ipr_drift_per_step: 0.090
+ipr_noise_std: 4.0
+ipr_pullback_prob: 0.010
+ipr_pullback_mean: -8.0
+ipr_pullback_std: 4.0
+ipr_spread: 14.25

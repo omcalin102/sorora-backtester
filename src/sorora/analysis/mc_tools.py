@@ -46,3 +46,18 @@ def compare_strategies(cfg, strategy_names):
         row.update(summary)
         rows.append(row)
     return pd.DataFrame(rows)
+
+
+def compare_strategies_across_scenarios(strategy_names, scenario_paths):
+    rows = []
+    for scenario_path in scenario_paths:
+        cfg = load_mc_config(scenario_path)
+        for strategy_name in strategy_names:
+            _, summary = run_named_strategy(cfg, strategy_name)
+            row = {
+                "scenario": Path(scenario_path).stem,
+                "strategy": strategy_name,
+            }
+            row.update(summary)
+            rows.append(row)
+    return pd.DataFrame(rows)

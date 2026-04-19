@@ -8,7 +8,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from sorora.core.config import load_mc_config
+from sorora.core.config import load_mc_config, list_scenario_files, scenario_name_from_path
 from sorora.core.metrics import summarize_finals
 from sorora.mc.engine import run_mc
 from sorora.strategies.shared.round1_mc import (
@@ -19,10 +19,15 @@ from sorora.strategies.shared.round1_mc import (
 
 st.title("MC Report")
 
-cfg_path = ROOT / "configs" / "shared" / "mc_base.yaml"
-cfg = load_mc_config(cfg_path)
+scenarios_dir = ROOT / "configs" / "scenarios"
+scenario_files = list_scenario_files(scenarios_dir)
+scenario_map = {scenario_name_from_path(p): p for p in scenario_files}
 
-col1, col2, col3 = st.columns(3)
+col0, col1, col2, col3 = st.columns(4)
+with col0:
+    scenario_name = st.selectbox("Scenario", list(scenario_map.keys()), index=0)
+cfg = load_mc_config(scenario_map[scenario_name])
+
 with col1:
     n_runs = st.number_input("Number of runs", min_value=10, max_value=1000, value=int(cfg.n_runs), step=10)
 with col2:
@@ -59,53 +64,43 @@ fig = go.Figure()
 
 if show_all:
     for run_id, df in all_runs.groupby("run_id"):
-        fig.add_trace(
-            go.Scatter(
-                x=df["t"],
-                y=df["total_pnl"],
-                mode="lines",
-                line=dict(width=1),
-                opacity=0.15,
-                name=f"Run {run_id}",
-                showlegend=False,
-            )
-        )
+        fig.add_trace(go.Scatter(
+            x=df["t"],
+            y=df["total_pnl"],
+            mode="lines",
+            line=dict(width=1),
+            opacity=0.15,
+            name=f"Run {run_id}",
+            showlegend=False
+        ))
 
-fig.add_trace(
-    go.Scatter(
-        x=avg["t"],
-        y=avg["total_pnl"],
-        mode="lines",
-        line=dict(width=3),
-        name="Average Total",
-    )
-)
-
-fig.add_trace(
-    go.Scatter(
-        x=avg["t"],
-        y=avg["aco_pnl"],
-        mode="lines",
-        line=dict(width=2, dash="dash"),
-        name="ACO Average",
-    )
-)
-
-fig.add_trace(
-    go.Scatter(
-        x=avg["t"],
-        y=avg["ipr_pnl"],
-        mode="lines",
-        line=dict(width=2, dash="dot"),
-        name="IPR Average",
-    )
-)
+fig.add_trace(go.Scatter(
+    x=avg["t"],
+    y=avg["total_pnl"],
+    mode="lines",
+    line=dict(width=3),
+    name="Average Total"
+))
+fig.add_trace(go.Scatter(
+    x=avg["t"],
+    y=avg["aco_pnl"],
+    mode="lines",
+    line=dict(width=2, dash="dash"),
+    name="ACO Average"
+))
+fig.add_trace(go.Scatter(
+    x=avg["t"],
+    y=avg["ipr_pnl"],
+    mode="lines",
+    line=dict(width=2, dash="dot"),
+    name="IPR Average"
+))
 
 fig.update_layout(
-    title="Equity Curves",
+    title=f"Equity Curves — {scenario_name}",
     xaxis_title="Step",
     yaxis_title="PnL",
-    height=600,
+    height=600
 )
 
 st.plotly_chart(fig, use_container_width=True)
@@ -116,10 +111,20 @@ hist.update_layout(
     title="Final PnL Distribution",
     xaxis_title="Final PnL",
     yaxis_title="Count",
-    height=450,
+    height=450
 )
-
 st.plotly_chart(hist, use_container_width=True)
+
+st.subheader("Scenario Config")
+st.json(cfg.__dict__)
 
 st.subheader("Summary")
 st.json(summary)
+
+csv = finals.to_csv(index=False).encode("utf-8")
+st.download_button(
+    "Download finals.csv",
+    data=csv,
+    file_name=f"finals_{scenario_name}_{ipr_choice}.csv",
+    mime="text/csv",
+)
