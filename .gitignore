@@ -1,0 +1,47 @@
+# Sorora Lab
+
+Internal research and tooling repo for the Sorora IMC team.
+
+## Main goals
+- Monte Carlo stress testing
+- Strategy comparison
+- Interactive dashboard
+- Research tooling for algorithmic work
+- Optional helper tools for manual work
+
+## Team
+- Oisin
+- Kyan
+- Oliver
+- Chris
+
+## Quick start
+
+### 1. Create / activate venv
+$ py -m venv .venv
+$ .\.venv\Scripts\Activate.ps1
+
+### 2. Install requirements
+$ py -m pip install -r requirements.txt
+
+### 3. Run dashboard
+$ streamlit run src/sorora/dashboard/app.py
+
+### 4. Run Monte Carlo
+$ python scripts/run_mc.py
+"@ | Set-Content "C:\Users\oisin\Documents\Projects\IMC-Prosp\sorora-lab\README.md"
+
+@"
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+.env
+.ipynb_checkpoints/
+reports/generated/*
+data/processed/*
+data/exports/*
+*.log
+*.html
+!.gitkeep
