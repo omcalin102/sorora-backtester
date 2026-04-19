@@ -7,16 +7,34 @@ st.set_page_config(
 )
 
 st.title("Sorora Lab")
-st.subheader("IMC research and strategy tooling")
+st.subheader("Research and strategy tooling for the Sorora IMC team")
+
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("MC Engine", "Ready")
+c2.metric("Dashboard", "Live")
+c3.metric("Strategy Compare", "Live")
+c4.metric("Path Inspector", "Live")
 
 st.markdown("""
-Welcome to the Sorora internal research dashboard.
+### Modules
+- **MC Report**  
+  Run calibrated Monte Carlo stress tests and inspect equity curves.
 
-Use the sidebar to navigate between:
-- MC Report
-- Strategy Compare
-- Path Inspector
-- Manual Tools
+- **Strategy Compare**  
+  Compare multiple strategy families side by side.
+
+- **Path Inspector**  
+  Drill into a single simulated run.
+
+- **Manual Tools**  
+  Lightweight helper tools for manual-side scenario checking.
+
+### Team workspaces
+- Oisin
+- Kyan
+- Oliver
+- Chris
+- Extra
 """)
 
-st.info("This is the initial dashboard shell. We will wire in the MC engine next.")
+st.success("Sorora Lab is now set up as a real internal research dashboard.")
