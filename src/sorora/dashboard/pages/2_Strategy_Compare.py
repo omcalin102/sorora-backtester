@@ -10,15 +10,21 @@ if str(SRC) not in sys.path:
 
 from sorora.core.config import list_scenario_files, scenario_name_from_path, load_mc_config
 from sorora.analysis.mc_tools import compare_strategies_across_scenarios
-from sorora.strategies.registry import get_all_round1_strategies
+from sorora.strategies.registry import get_strategies_for_round
 
 st.title("Strategy Compare")
+
+round_name = st.selectbox("Round", ["round1", "round2"], index=0)
 
 scenarios_dir = ROOT / "configs" / "scenarios"
 scenario_files = list_scenario_files(scenarios_dir)
 base_cfg = load_mc_config(scenario_files[0])
 
-strategy_names = list(get_all_round1_strategies(base_cfg).keys())
+strategy_names = list(get_strategies_for_round(base_cfg, round_name).keys())
+
+if not strategy_names:
+    st.warning(f"No strategies registered for {round_name}.")
+    st.stop()
 
 selected_strategies = st.multiselect(
     "Strategies",
@@ -39,7 +45,7 @@ if not selected_strategies or not selected_scenarios:
 selected_paths = [p for p in scenario_files if scenario_name_from_path(p) in selected_scenarios]
 
 with st.spinner("Comparing strategies across scenarios..."):
-    df = compare_strategies_across_scenarios(selected_strategies, selected_paths)
+    df = compare_strategies_across_scenarios(round_name, selected_strategies, selected_paths)
 
 st.subheader("Comparison Table")
 st.dataframe(df, use_container_width=True)
@@ -72,7 +78,7 @@ csv = df.to_csv(index=False).encode("utf-8")
 st.download_button(
     "Download comparison.csv",
     data=csv,
-    file_name="strategy_comparison.csv",
+    file_name=f"strategy_comparison_{round_name}.csv",
     mime="text/csv",
 )
 

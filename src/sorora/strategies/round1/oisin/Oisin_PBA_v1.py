@@ -1,13 +1,13 @@
 from sorora.strategies.shared.round1_mc import (
     ACOFixedFairMaker,
-    IPRMaxLong,
+    IPRPullbackAccumulator,
 )
 
 
-def get_oliver_round1_strategies(cfg):
+def get_strategies(cfg):
     return {
-        "oliver::maxlong_base": (
+        "Oisin :: PBA v1": (
             ACOFixedFairMaker(limit=cfg.aco_limit),
-            IPRMaxLong(limit=cfg.ipr_limit),
+            IPRPullbackAccumulator(limit=cfg.ipr_limit),
         ),
     }

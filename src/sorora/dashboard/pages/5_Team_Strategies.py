@@ -8,21 +8,26 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from sorora.core.config import load_mc_config, list_scenario_files
-from sorora.strategies.registry import get_all_round1_strategies
+from sorora.strategies.registry import get_round1_strategies, get_round2_strategies
 
 st.title("Team Strategies")
 
 scenario_files = list_scenario_files(ROOT / "configs" / "scenarios")
 cfg = load_mc_config(scenario_files[0])
 
-strategy_map = get_all_round1_strategies(cfg)
+round1 = get_round1_strategies(cfg)
+round2 = get_round2_strategies(cfg)
 
-grouped = {}
-for name in strategy_map.keys():
-    owner = name.split("::")[0]
-    grouped.setdefault(owner, []).append(name)
+st.subheader("Round 1")
+if round1:
+    for name in round1.keys():
+        st.write(f"- {name}")
+else:
+    st.write("No registered Round 1 strategies.")
 
-for owner, names in grouped.items():
-    st.subheader(owner.capitalize())
-    for n in names:
-        st.write(f"- {n}")
+st.subheader("Round 2")
+if round2:
+    for name in round2.keys():
+        st.write(f"- {name}")
+else:
+    st.write("No registered Round 2 strategies.")
