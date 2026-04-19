@@ -13,6 +13,4 @@ pnl = (exit_price - price) * qty
 st.metric("Raw PnL", f"{pnl:,.2f}")
 
 st.markdown("### Notes")
-st.write(
-    "Use this page for quick manual-side scenario checks, not as a full optimiser."
-)
+st.write("Use this page for quick manual-side scenario checks, not as a full optimiser.")

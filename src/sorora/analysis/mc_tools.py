@@ -10,24 +10,11 @@ if str(SRC) not in sys.path:
 from sorora.core.config import load_mc_config
 from sorora.core.metrics import summarize_finals
 from sorora.mc.engine import run_mc
-from sorora.strategies.shared.round1_mc import (
-    ACOFixedFairMaker,
-    IPRMaxLong,
-    IPRPullbackAccumulator,
-)
+from sorora.strategies.registry import get_all_round1_strategies
 
 
 def build_strategy_map(cfg):
-    return {
-        "IPR PullbackAccumulator": (
-            ACOFixedFairMaker(limit=cfg.aco_limit),
-            IPRPullbackAccumulator(limit=cfg.ipr_limit),
-        ),
-        "IPR MaxLong": (
-            ACOFixedFairMaker(limit=cfg.aco_limit),
-            IPRMaxLong(limit=cfg.ipr_limit),
-        ),
-    }
+    return get_all_round1_strategies(cfg)
 
 
 def run_named_strategy(cfg, strategy_name: str):

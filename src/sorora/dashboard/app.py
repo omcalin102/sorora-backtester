@@ -2,7 +2,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Sorora Lab",
-    page_icon="??",
+    page_icon="📈",
     layout="wide"
 )
 
@@ -17,16 +17,16 @@ c4.metric("Path Inspector", "Live")
 
 st.markdown("""
 ### Modules
-- **MC Report**  
+- **MC Report**
   Run calibrated Monte Carlo stress tests and inspect equity curves.
 
-- **Strategy Compare**  
+- **Strategy Compare**
   Compare multiple strategy families side by side.
 
-- **Path Inspector**  
+- **Path Inspector**
   Drill into a single simulated run.
 
-- **Manual Tools**  
+- **Manual Tools**
   Lightweight helper tools for manual-side scenario checking.
 
 ### Team workspaces

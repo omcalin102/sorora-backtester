@@ -1,4 +1,13 @@
-\"\"\"Extra strategy workspace.
+from sorora.strategies.shared.round1_mc import (
+    ACOFixedFairMaker,
+    IPRPullbackAccumulator,
+)
 
-For experiments not yet assigned to a team member.
-\"\"\"
+
+def get_extra_round1_strategies(cfg):
+    return {
+        "extra::sandbox": (
+            ACOFixedFairMaker(limit=cfg.aco_limit),
+            IPRPullbackAccumulator(limit=cfg.ipr_limit),
+        ),
+    }

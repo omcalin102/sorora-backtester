@@ -8,23 +8,22 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from sorora.core.config import list_scenario_files, scenario_name_from_path
+from sorora.core.config import list_scenario_files, scenario_name_from_path, load_mc_config
 from sorora.analysis.mc_tools import compare_strategies_across_scenarios
+from sorora.strategies.registry import get_all_round1_strategies
 
 st.title("Strategy Compare")
 
 scenarios_dir = ROOT / "configs" / "scenarios"
 scenario_files = list_scenario_files(scenarios_dir)
+base_cfg = load_mc_config(scenario_files[0])
 
-strategy_names = [
-    "IPR PullbackAccumulator",
-    "IPR MaxLong",
-]
+strategy_names = list(get_all_round1_strategies(base_cfg).keys())
 
 selected_strategies = st.multiselect(
     "Strategies",
     options=strategy_names,
-    default=strategy_names,
+    default=strategy_names[: min(4, len(strategy_names))],
 )
 
 selected_scenarios = st.multiselect(
@@ -79,8 +78,8 @@ st.download_button(
 
 st.markdown("""
 ### Reading this page
-- **mean_final_pnl** is expected value under the chosen scenario set.
-- **p05_final_pnl** is the lower-tail robustness metric.
-- **std_final_pnl** tells you how dispersed outcomes are.
+- mean_final_pnl is expected value under the chosen scenario set.
+- p05_final_pnl is the lower-tail robustness metric.
+- std_final_pnl tells you how dispersed outcomes are.
 - A strategy with slightly lower mean but better p05 may still be preferable.
 """)

@@ -11,11 +11,7 @@ if str(SRC) not in sys.path:
 from sorora.core.config import load_mc_config, list_scenario_files, scenario_name_from_path
 from sorora.core.metrics import summarize_finals
 from sorora.mc.engine import run_mc
-from sorora.strategies.shared.round1_mc import (
-    ACOFixedFairMaker,
-    IPRMaxLong,
-    IPRPullbackAccumulator,
-)
+from sorora.strategies.registry import get_all_round1_strategies
 
 st.title("MC Report")
 
@@ -32,17 +28,16 @@ with col1:
     n_runs = st.number_input("Number of runs", min_value=10, max_value=1000, value=int(cfg.n_runs), step=10)
 with col2:
     n_steps = st.number_input("Number of steps", min_value=100, max_value=5000, value=int(cfg.n_steps), step=100)
-with col3:
-    ipr_choice = st.selectbox("IPR strategy", ["PullbackAccumulator", "MaxLong"])
 
 cfg.n_runs = int(n_runs)
 cfg.n_steps = int(n_steps)
 
-aco_strategy = ACOFixedFairMaker(limit=cfg.aco_limit)
-if ipr_choice == "MaxLong":
-    ipr_strategy = IPRMaxLong(limit=cfg.ipr_limit)
-else:
-    ipr_strategy = IPRPullbackAccumulator(limit=cfg.ipr_limit)
+strategy_map = get_all_round1_strategies(cfg)
+
+with col3:
+    strategy_name = st.selectbox("Strategy", list(strategy_map.keys()), index=0)
+
+aco_strategy, ipr_strategy = strategy_map[strategy_name]
 
 with st.spinner("Running Monte Carlo..."):
     results = run_mc(cfg, aco_strategy=aco_strategy, ipr_strategy=ipr_strategy)
@@ -97,7 +92,7 @@ fig.add_trace(go.Scatter(
 ))
 
 fig.update_layout(
-    title=f"Equity Curves — {scenario_name}",
+    title=f"Equity Curves - {scenario_name} - {strategy_name}",
     xaxis_title="Step",
     yaxis_title="PnL",
     height=600
@@ -125,6 +120,6 @@ csv = finals.to_csv(index=False).encode("utf-8")
 st.download_button(
     "Download finals.csv",
     data=csv,
-    file_name=f"finals_{scenario_name}_{ipr_choice}.csv",
+    file_name=f"finals_{scenario_name}_{strategy_name.replace('::','_')}.csv",
     mime="text/csv",
 )
